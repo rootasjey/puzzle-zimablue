@@ -244,6 +244,7 @@ import type { MasterAttemptSnapshot, MasterAttemptStatus } from '#shared/types/m
 import type { LocalPuzzleSession, PuzzleSessionSnapshot } from '#shared/types/puzzle-session'
 import { decodePuzzleAttempt, encodePuzzleAttempt } from '#shared/utils/puzzle-attempt'
 import { resolveCompletedPuzzleReturn } from '#shared/utils/completed-puzzle-return'
+import { preparePuzzleReplay, savePuzzleReplaySession } from '#shared/utils/puzzle-replay'
 import { getPlacedGroupEdges } from '#shared/utils/placed-group-edges'
 import { createMasterGestureStart, updateMasterGesture } from '~/utils/master-gesture'
 import { usePuzzleGame } from '~/composables/usePuzzleGame'
@@ -369,6 +370,7 @@ watch(() => props.puzzle.puzzleId, () => {
 const attemptLayout = computed(() => ({ puzzleId: props.puzzle.puzzleId, gridRows: props.puzzle.gridRows, gridColumns: props.puzzle.gridColumns }))
 const attemptToken = computed(() => encodePuzzleAttempt(attemptLayout.value, attemptGeneration.value, moveHistory.value))
 const route = useRoute()
+const router = useRouter()
 const completedPuzzleReturn = computed(() => resolveCompletedPuzzleReturn(attemptLayout.value, route.query.attempt))
 const leaderboardPath = computed(() => masterMode.value
   ? $localePath({ name: 'master-leaderboard-weekKey', params: { weekKey: weekKey.value } })
@@ -864,6 +866,40 @@ async function requestRestart() {
   } else if (masterMode.value && masterAttemptStatus.value === 'completed' && moves.value > 0) {
     if (!window.confirm(t('master.resetCompletedConfirm'))) return
     masterAttemptStatus.value = 'practice'
+  }
+  if (!masterMode.value && completedPuzzleReturn.value) {
+    const preparation = await preparePuzzleReplay(true, loggedIn.value, () =>
+      $fetch<{ session: PuzzleSessionSnapshot | null }>('/api/account/puzzle-session', {
+        query: { puzzleId: props.puzzle.puzzleId },
+      }).then(result => result.session
+        ? { revision: result.session.revision, attempt: result.session.attempt }
+        : null))
+    if (!preparation.ready) {
+      sessionStatus.value = 'error'
+      return
+    }
+    const replayGeneration = attemptGeneration.value + 1
+    const replayAttempt = encodePuzzleAttempt(attemptLayout.value, replayGeneration, [])
+    if (loggedIn.value) {
+      const saved = await savePuzzleReplaySession(preparation.revision, replayAttempt, (expectedRevision, attempt) =>
+        $fetch('/api/account/puzzle-session', {
+          method: 'PUT',
+          body: { puzzleId: props.puzzle.puzzleId, attempt, expectedRevision },
+        }))
+      if (!saved.ready) {
+        sessionStatus.value = 'error'
+        return
+      }
+      sessionRevision = saved.revision
+      lastServerAttempt = saved.attempt
+    }
+    writeLocalSession(replayAttempt)
+    const query = { ...route.query }
+    delete query.attempt
+    await router.replace({ path: route.path, query, hash: route.hash })
+    reopenedCompletedPuzzle.value = false
+    restoreBoard(replayGeneration, [])
+    return
   }
   reopenedCompletedPuzzle.value = false
   newBoard()
