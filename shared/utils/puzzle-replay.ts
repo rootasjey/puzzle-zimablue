@@ -14,6 +14,11 @@ export interface PuzzleReplayWriteResult {
   session: PuzzleReplaySession | null
 }
 
+export type PuzzleReplaySaveResult =
+  | { status: 'saved'; revision: number; attempt: string }
+  | { status: 'conflict'; revision: number; attempt: string }
+  | { status: 'failed' }
+
 export async function preparePuzzleReplay(
   isCompletedReturn: boolean,
   isLoggedIn: boolean,
@@ -39,19 +44,17 @@ export async function savePuzzleReplaySession(
   initialRevision: number,
   attempt: string,
   writeSession: (expectedRevision: number, attempt: string) => Promise<PuzzleReplayWriteResult>,
-): Promise<PuzzleReplayPreparation> {
-  let revision = initialRevision
-  for (let retry = 0; retry < 3; retry++) {
-    try {
-      const result = await writeSession(revision, attempt)
-      if (result.saved && result.session) {
-        return { ready: true, revision: result.session.revision, attempt }
-      }
-      if (!result.session) return { ready: false, revision, attempt: '' }
-      revision = result.session.revision
-    } catch {
-      return { ready: false, revision, attempt: '' }
+): Promise<PuzzleReplaySaveResult> {
+  try {
+    const result = await writeSession(initialRevision, attempt)
+    if (result.saved && result.session) {
+      return { status: 'saved', revision: result.session.revision, attempt }
     }
+    if (!result.saved && result.session) {
+      return { status: 'conflict', revision: result.session.revision, attempt: result.session.attempt }
+    }
+  } catch {
+    return { status: 'failed' }
   }
-  return { ready: false, revision, attempt: '' }
+  return { status: 'failed' }
 }

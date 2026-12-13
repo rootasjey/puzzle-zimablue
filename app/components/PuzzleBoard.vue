@@ -245,6 +245,7 @@ import type { LocalPuzzleSession, PuzzleSessionSnapshot } from '#shared/types/pu
 import { decodePuzzleAttempt, encodePuzzleAttempt } from '#shared/utils/puzzle-attempt'
 import { resolveCompletedPuzzleReturn } from '#shared/utils/completed-puzzle-return'
 import { preparePuzzleReplay, savePuzzleReplaySession } from '#shared/utils/puzzle-replay'
+import { createConfirmedProgressClaim } from '#shared/utils/confirmed-progress-claim'
 import { getPlacedGroupEdges } from '#shared/utils/placed-group-edges'
 import { createMasterGestureStart, updateMasterGesture } from '~/utils/master-gesture'
 import { usePuzzleGame } from '~/composables/usePuzzleGame'
@@ -349,6 +350,18 @@ function placedGroupClasses(slot: number, piece: number) {
 }
 const completionSaveError = ref(false)
 const completionSavePending = ref(false)
+const completionProgressClaim = createConfirmedProgressClaim(async () => {
+  completionSavePending.value = true
+  completionSaveError.value = false
+  try {
+    await $fetch('/api/account/progress', { method: 'POST', body: { puzzleDate: puzzleDate.value, attempt: attemptToken.value } })
+  } catch (error) {
+    completionSaveError.value = true
+    throw error
+  } finally {
+    completionSavePending.value = false
+  }
+})
 const reopenedCompletedPuzzle = ref(false)
 const shareFeedback = ref('')
 const masterActionError = ref('')
@@ -868,6 +881,10 @@ async function requestRestart() {
     masterAttemptStatus.value = 'practice'
   }
   if (!masterMode.value && completedPuzzleReturn.value) {
+    if (!loggedIn.value || !await completionProgressClaim.ensureSaved()) {
+      completionSaveError.value = loggedIn.value
+      return
+    }
     const preparation = await preparePuzzleReplay(true, loggedIn.value, () =>
       $fetch<{ session: PuzzleSessionSnapshot | null }>('/api/account/puzzle-session', {
         query: { puzzleId: props.puzzle.puzzleId },
@@ -886,8 +903,8 @@ async function requestRestart() {
           method: 'PUT',
           body: { puzzleId: props.puzzle.puzzleId, attempt, expectedRevision },
         }))
-      if (!saved.ready) {
-        sessionStatus.value = 'error'
+      if (saved.status !== 'saved') {
+        sessionStatus.value = saved.status === 'conflict' ? 'conflict' : 'error'
         return
       }
       sessionRevision = saved.revision
@@ -898,10 +915,12 @@ async function requestRestart() {
     delete query.attempt
     await router.replace({ path: route.path, query, hash: route.hash })
     reopenedCompletedPuzzle.value = false
+    completionProgressClaim.reset()
     restoreBoard(replayGeneration, [])
     return
   }
   reopenedCompletedPuzzle.value = false
+  completionProgressClaim.reset()
   newBoard()
   fitMasterBoard()
 }
@@ -1010,14 +1029,7 @@ watch(complete, async (isComplete) => {
       }
     } else if (loggedIn.value && props.progressEnabled) {
       if (!completedPuzzleReturn.value) void saveSession()
-      completionSavePending.value = true
-      try {
-        await $fetch('/api/account/progress', { method: 'POST', body: { puzzleDate: puzzleDate.value, attempt: attemptToken.value } })
-      } catch {
-        completionSaveError.value = true
-      } finally {
-        completionSavePending.value = false
-      }
+      await completionProgressClaim.ensureSaved()
     }
     await nextTick()
     const element = board.value?.$el

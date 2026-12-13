@@ -26,28 +26,23 @@ test('replay does not proceed when the current account session cannot be read', 
   assert.deepEqual(preparation, { ready: false, revision: 0, attempt: '' })
 })
 
-test('replay overwrites an existing session using its current revision, retrying a concurrent update', async () => {
+test('replay leaves a concurrent account update intact and reports the conflict', async () => {
   const writes = []
   const result = await savePuzzleReplaySession(4, 'new-replay-attempt', async (revision, attempt) => {
     writes.push({ revision, attempt })
-    return writes.length === 1
-      ? { saved: false, session: { revision: 5, attempt: 'concurrent-account-attempt' } }
-      : { saved: true, session: { revision: 6, attempt } }
+    return { saved: false, session: { revision: 5, attempt: 'concurrent-account-attempt' } }
   })
 
-  assert.deepEqual(writes, [
-    { revision: 4, attempt: 'new-replay-attempt' },
-    { revision: 5, attempt: 'new-replay-attempt' },
-  ])
-  assert.deepEqual(result, { ready: true, revision: 6, attempt: 'new-replay-attempt' })
+  assert.deepEqual(writes, [{ revision: 4, attempt: 'new-replay-attempt' }])
+  assert.deepEqual(result, { status: 'conflict', revision: 5, attempt: 'concurrent-account-attempt' })
 })
 
 test('replay creates a session when none exists and stays pending after a write failure', async () => {
-  assert.deepEqual(await savePuzzleReplaySession(0, 'new-replay-attempt', async revision => ({
-    saved: revision === 0,
-    session: revision === 0 ? { revision: 1, attempt: 'new-replay-attempt' } : null,
-  })), { ready: true, revision: 1, attempt: 'new-replay-attempt' })
-  assert.equal((await savePuzzleReplaySession(0, 'new-replay-attempt', async () => { throw new Error('offline') })).ready, false)
+  assert.deepEqual(await savePuzzleReplaySession(0, 'new-replay-attempt', async () => ({
+    saved: true,
+    session: { revision: 1, attempt: 'new-replay-attempt' },
+  })), { status: 'saved', revision: 1, attempt: 'new-replay-attempt' })
+  assert.deepEqual(await savePuzzleReplaySession(0, 'new-replay-attempt', async () => { throw new Error('offline') }), { status: 'failed' })
 })
 
 test('the replay action saves the new attempt before removing the one-time return query', async () => {

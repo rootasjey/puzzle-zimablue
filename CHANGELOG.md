@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.13] - 2026-12-13
+
+### Fixed
+
+- Keep a completed result pending until it is attached, and preserve concurrent session updates during replay.
+
 ## [0.11.12] - 2026-12-13
 
 ### Fixed
