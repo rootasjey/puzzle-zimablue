@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.10] - 2026-12-13
+
+### Fixed
+
+- Return to the completed puzzle after login and keep its result available if progress saving fails.
+
 ## [0.11.9] - 2026-10-27
 
 ### Improved
