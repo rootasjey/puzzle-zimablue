@@ -881,23 +881,23 @@ async function requestRestart() {
     masterAttemptStatus.value = 'practice'
   }
   if (!masterMode.value && completedPuzzleReturn.value) {
-    if (!loggedIn.value || !await completionProgressClaim.ensureSaved()) {
-      completionSaveError.value = loggedIn.value
-      return
-    }
-    const preparation = await preparePuzzleReplay(true, loggedIn.value, () =>
-      $fetch<{ session: PuzzleSessionSnapshot | null }>('/api/account/puzzle-session', {
-        query: { puzzleId: props.puzzle.puzzleId },
-      }).then(result => result.session
-        ? { revision: result.session.revision, attempt: result.session.attempt }
-        : null))
-    if (!preparation.ready) {
-      sessionStatus.value = 'error'
-      return
-    }
     const replayGeneration = attemptGeneration.value + 1
     const replayAttempt = encodePuzzleAttempt(attemptLayout.value, replayGeneration, [])
     if (loggedIn.value) {
+      if (!await completionProgressClaim.ensureSaved()) {
+        completionSaveError.value = true
+        return
+      }
+      const preparation = await preparePuzzleReplay(true, true, () =>
+        $fetch<{ session: PuzzleSessionSnapshot | null }>('/api/account/puzzle-session', {
+          query: { puzzleId: props.puzzle.puzzleId },
+        }).then(result => result.session
+          ? { revision: result.session.revision, attempt: result.session.attempt }
+          : null))
+      if (!preparation.ready) {
+        sessionStatus.value = 'error'
+        return
+      }
       const saved = await savePuzzleReplaySession(preparation.revision, replayAttempt, (expectedRevision, attempt) =>
         $fetch('/api/account/puzzle-session', {
           method: 'PUT',

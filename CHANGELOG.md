@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.14] - 2026-12-13
+
+### Fixed
+
+- Allow guests to replay a restored completed puzzle and resume the new board after refresh.
+
 ## [0.11.13] - 2026-12-13
 
 ### Fixed

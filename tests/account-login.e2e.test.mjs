@@ -61,6 +61,7 @@ test('local browser login preserves and claims the guest result through refresh 
 
     await waitFor(page, 'Boolean(document.querySelector("form input[type=email]"))')
     await waitFor(page, 'Boolean(document.querySelector("form")?.__vueParentComponent)', 30_000)
+    await page.evaluate('localStorage.setItem("puzzle-zimablue:sounds-enabled", "false")')
     await fillAndSubmit(page, email, `${password}!`)
     const failedLogin = await waitFor(page, 'document.querySelector("[role=alert]")?.innerText || ""')
     assert.match(failedLogin, /connexion|incorrect|identifiants/i)
@@ -84,7 +85,7 @@ test('local browser login preserves and claims the guest result through refresh 
     assert.equal(statsAfterLogin.completions.filter(item => item.puzzleDate === puzzleDate).length, 1)
     await page.send('Page.reload')
     await waitFor(page, 'Boolean(document.querySelector(".completion-replay-button"))', 60_000)
-    await waitFor(page, 'Boolean(document.querySelector(".completion-replay-button")?.__vueParentComponent)', 30_000)
+    await waitFor(page, 'Boolean(document.querySelector(".game-panel")?.__vueParentComponent)', 30_000)
     const statsAfterRefresh = await page.evaluate(`fetch("/api/account/stats").then(response => response.json())`)
     assert.equal(statsAfterRefresh.completions.filter(item => item.puzzleDate === puzzleDate).length, 1)
 
@@ -95,7 +96,31 @@ test('local browser login preserves and claims the guest result through refresh 
     assert.notEqual(session.session.attempt, completedAttempt)
     await page.send('Page.reload')
     await waitFor(page, '!new URL(location.href).searchParams.has("attempt") && Boolean(document.querySelector(".board-tools")) && !document.querySelector(".completion-replay-button")', 60_000)
-    await waitFor(page, 'Boolean(document.querySelector(".board-tools")?.__vueParentComponent)', 30_000)
+    await waitFor(page, 'Boolean(document.querySelector(".game-panel")?.__vueParentComponent)', 30_000)
+
+    await page.send('Network.enable')
+    await page.send('Network.clearBrowserCookies')
+    await page.send('Page.navigate', { url: loginUrl.href })
+    await waitFor(page, 'Boolean(document.querySelector("form")?.__vueParentComponent)', 30_000)
+    await page.evaluate('document.querySelector(".auth-back")?.click()')
+    await waitFor(page, 'Boolean(document.querySelector(".game-panel")?.__vueParentComponent && document.querySelector(".completion-replay-button"))', 60_000)
+    const guestReturn = await page.evaluate('({url:location.href,replay:!!document.querySelector(".completion-replay-button")})')
+    const guestReturnUrl = new URL(guestReturn.url)
+    assert.equal(guestReturnUrl.pathname, `/jouer/${puzzleDate}`)
+    assert.equal(guestReturnUrl.searchParams.get('attempt'), completedAttempt)
+    assert.equal(guestReturn.replay, true)
+
+    await page.evaluate('document.querySelector(".completion-replay-button")?.click()')
+    await waitFor(page, '!new URL(location.href).searchParams.has("attempt") && Boolean(document.querySelector(".board-tools")) && !document.querySelector(".completion-replay-button")', 30_000)
+    const guestSession = await readLocalSession(page, puzzleDate)
+    assert.ok(guestSession)
+    assert.notEqual(guestSession.attempt, completedAttempt)
+    await page.send('Page.reload')
+    await waitFor(page, '!new URL(location.href).searchParams.has("attempt") && Boolean(document.querySelector(".board-tools")) && !document.querySelector(".completion-replay-button")', 60_000)
+    await waitFor(page, 'Boolean(document.querySelector(".game-panel")?.__vueParentComponent)', 30_000)
+    const restoredGuestSession = await readLocalSession(page, puzzleDate)
+    assert.equal(restoredGuestSession.attempt, guestSession.attempt)
+    assert.ok(restoredGuestSession.savedAt >= guestSession.savedAt)
   } finally {
     page?.ws.close()
     browser.kill('SIGTERM')
@@ -168,6 +193,10 @@ async function waitFor(page, expression, timeout = 20_000) {
 
 async function waitForStats(page, puzzleDate) {
   return waitFor(page, `fetch("/api/account/stats").then(response => response.json()).then(stats => stats.completions.some(item => item.puzzleDate === ${JSON.stringify(puzzleDate)}) ? stats : null)`, 30_000)
+}
+
+async function readLocalSession(page, puzzleDate) {
+  return page.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(`puzzle-zimablue:session:daily:${puzzleDate}`)}))`)
 }
 
 async function fillAndSubmit(page, email, password) {
