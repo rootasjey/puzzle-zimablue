@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.12] - 2026-12-13
+
+### Improved
+
+- Use the bright yellow as an accent on selected mobile navigation items and the Master empty state, keeping their text on theme surfaces for better contrast.
+
 ## [0.11.11] - 2026-12-13
 
 ### Fixed
