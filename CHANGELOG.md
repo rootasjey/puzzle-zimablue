@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.11] - 2026-12-13
+
+### Fixed
+
+- Keep keyboard focus visible on the active mobile navigation item in gameplay menus and forced-colors mode.
+
 ## [0.11.10] - 2026-12-13
 
 ### Fixed
