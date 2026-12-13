@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.13] - 2026-12-13
+
+### Fixed
+
+- Make the selected mobile navigation item distinct in both themes with a high-contrast surface and theme-aware text.
+
 ## [0.11.12] - 2026-12-13
 
 ### Improved
