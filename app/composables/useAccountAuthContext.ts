@@ -11,7 +11,7 @@ export function useAccountAuthContext() {
     : puzzleDate.value && puzzleAttempt.value ? { puzzleDate: puzzleDate.value, attempt: puzzleAttempt.value } : {})
   const gameReturnTo = computed(() => returnToMaster.value
     ? $localePath({ name: 'master' })
-    : puzzleDate.value ? $localePath({ name: 'play', params: { date: puzzleDate.value } })
+    : puzzleDate.value ? $localePath({ name: 'play', params: { date: puzzleDate.value }, query: puzzleAttempt.value ? { attempt: puzzleAttempt.value } : {} })
       : $localePath({ name: 'index' }))
 
   return { accountQuery, gameReturnTo, puzzleAttempt, puzzleDate, returnToMaster }

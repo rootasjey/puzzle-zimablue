@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.11] - 2026-12-13
+
+### Fixed
+
+- Restore the completed guest attempt after login without replacing an existing account session.
+
 ## [0.11.10] - 2026-12-13
 
 ### Fixed

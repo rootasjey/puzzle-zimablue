@@ -243,6 +243,7 @@ import type { DailyPuzzle, WeeklyPuzzle } from '#shared/types/puzzle'
 import type { MasterAttemptSnapshot, MasterAttemptStatus } from '#shared/types/master'
 import type { LocalPuzzleSession, PuzzleSessionSnapshot } from '#shared/types/puzzle-session'
 import { decodePuzzleAttempt, encodePuzzleAttempt } from '#shared/utils/puzzle-attempt'
+import { resolveCompletedPuzzleReturn } from '#shared/utils/completed-puzzle-return'
 import { getPlacedGroupEdges } from '#shared/utils/placed-group-edges'
 import { createMasterGestureStart, updateMasterGesture } from '~/utils/master-gesture'
 import { usePuzzleGame } from '~/composables/usePuzzleGame'
@@ -367,6 +368,8 @@ watch(() => props.puzzle.puzzleId, () => {
 })
 const attemptLayout = computed(() => ({ puzzleId: props.puzzle.puzzleId, gridRows: props.puzzle.gridRows, gridColumns: props.puzzle.gridColumns }))
 const attemptToken = computed(() => encodePuzzleAttempt(attemptLayout.value, attemptGeneration.value, moveHistory.value))
+const route = useRoute()
+const completedPuzzleReturn = computed(() => resolveCompletedPuzzleReturn(attemptLayout.value, route.query.attempt))
 const leaderboardPath = computed(() => masterMode.value
   ? $localePath({ name: 'master-leaderboard-weekKey', params: { weekKey: weekKey.value } })
   : $localePath({ name: 'leaderboard-puzzle', params: { date: puzzleDate.value } }))
@@ -660,6 +663,13 @@ async function initializeSession(isLoggedIn = loggedIn.value) {
   sessionRetryTimer = undefined
   sessionRevision = 0
   lastServerAttempt = ''
+
+  if (!masterMode.value && completedPuzzleReturn.value?.preserveAccountSession) {
+    applyAttempt(completedPuzzleReturn.value.attempt)
+    sessionStatus.value = loggedIn.value ? 'saved' : 'deviceSaved'
+    sessionReady = true
+    return
+  }
 
   if (isLoggedIn) {
     try {
@@ -963,7 +973,7 @@ watch(complete, async (isComplete) => {
         }
       }
     } else if (loggedIn.value && props.progressEnabled) {
-      void saveSession()
+      if (!completedPuzzleReturn.value) void saveSession()
       completionSavePending.value = true
       try {
         await $fetch('/api/account/progress', { method: 'POST', body: { puzzleDate: puzzleDate.value, attempt: attemptToken.value } })

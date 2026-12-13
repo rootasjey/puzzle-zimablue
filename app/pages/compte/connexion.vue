@@ -44,9 +44,6 @@ async function login() {
       accountReturnTo: useNuxtApp().$localePath({ name: 'account' }),
       login: () => $fetch('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value } }),
       refreshSession: () => fetch(),
-      claimPuzzle: async (date, attempt) => {
-        await $fetch('/api/account/progress', { method: 'POST', body: { puzzleDate: date, attempt } })
-      },
     })
     await navigateTo(destination)
   } catch (cause: any) {
