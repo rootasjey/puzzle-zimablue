@@ -261,6 +261,9 @@ button:not(.puzzle-piece):not(.theme-toggle):not(.language-switcher):not(.admin-
   .primary-nav .mobile-nav-label { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
   .desktop-nav-label { display: none; }
   .mobile-nav-link.router-link-active,.mobile-nav-link.is-current-section { border-color: var(--ink); background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); color: var(--yellow-foreground); }
+  .mobile-nav-link.router-link-active:not(.admin-nav),.mobile-nav-link.is-current-section:not(.admin-nav) { color: var(--yellow-foreground); }
+  .mobile-nav-link.router-link-active:not(.admin-nav):hover,.mobile-nav-link.is-current-section:not(.admin-nav):hover { color: var(--yellow-foreground); }
+  .mobile-nav-link:focus-visible { outline: none; box-shadow: 0 0 0 2px #18224e, 0 0 0 5px #f1f2f8; }
   .header-tools { flex: none; gap: .35rem; margin-left: auto; }
   .admin-nav { padding: .35rem .4rem; font-size: .69rem; }
   .language-switcher { min-width: 2.55rem; height: 2.15rem; padding-inline: .3rem; font-size: .68rem; }

@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.10] - 2026-12-13
+
+### Fixed
+
+- Keep the selected mobile navigation item legible in dark mode and give keyboard focus a distinct high-contrast ring.
+
 ## [0.11.9] - 2026-10-27
 
 ### Improved
