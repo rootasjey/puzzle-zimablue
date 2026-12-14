@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.15] - 2026-12-14
+
+### Fixed
+
+- Keep the active gameplay-menu link on its yellow menu surface instead of applying the mobile bottom-bar tile style.
+
 ## [0.11.14] - 2026-12-14
 
 ### Improved
