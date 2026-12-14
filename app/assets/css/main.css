@@ -260,9 +260,9 @@ button:not(.puzzle-piece):not(.theme-toggle):not(.language-switcher):not(.admin-
   .primary-nav .account-nav-mobile-avatar { width: 1.2rem; height: 1.2rem; flex: none; }
   .primary-nav .mobile-nav-label { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
   .desktop-nav-label { display: none; }
-  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav),.mobile-nav-link.is-current-section.nav-link:not(.admin-nav) { border-color: var(--yellow); background: var(--ink); box-shadow: 2px 2px 0 var(--yellow); color: var(--paper); }
-  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav):hover,.mobile-nav-link.is-current-section.nav-link:not(.admin-nav):hover { color: var(--paper); }
-  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav):focus-visible,.mobile-nav-link.is-current-section.nav-link:not(.admin-nav):focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; box-shadow: 0 0 0 5px var(--ink); }
+  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav),.mobile-nav-link.is-current-section.nav-link:not(.admin-nav) { border-color: var(--ink); background: #254be8; box-shadow: 2px 2px 0 var(--yellow); color: #f1f2f8; }
+  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav):hover,.mobile-nav-link.is-current-section.nav-link:not(.admin-nav):hover { color: #f1f2f8; }
+  .mobile-nav-link.router-link-active.nav-link:not(.admin-nav):focus-visible,.mobile-nav-link.is-current-section.nav-link:not(.admin-nav):focus-visible { outline: 2px solid #f1f2f8; outline-offset: 3px; box-shadow: 0 0 0 5px var(--ink); }
   .mobile-nav-link:focus-visible { outline: none; box-shadow: 0 0 0 2px #18224e, 0 0 0 5px #f1f2f8; }
   .primary-nav.is-focused-play-route .mobile-nav-link:focus-visible { outline: 2px solid #18224e; outline-offset: 3px; box-shadow: 0 0 0 5px #f1f2f8; }
   .header-tools { flex: none; gap: .35rem; margin-left: auto; }

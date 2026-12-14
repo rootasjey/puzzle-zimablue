@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.14] - 2026-12-14
+
+### Improved
+
+- Use a high-contrast blue active navigation tile in both themes, with yellow kept to a small shadow accent.
+
 ## [0.11.13] - 2026-12-13
 
 ### Fixed
