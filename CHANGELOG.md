@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.16] - 2026-12-14
+
+### Fixed
+
+- Keep verification and password-reset links on their isolated Workers Preview host.
+
 ## [0.11.15] - 2026-12-14
 
 ### Fixed

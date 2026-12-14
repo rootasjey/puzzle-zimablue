@@ -1,5 +1,7 @@
+import { getRequestURL } from 'h3'
 import { getDatabase, getWorkerBindings } from '../../utils/cloudflare'
 import { consumeRateLimit, createOpaqueToken, normalizeEmail, sha256Hex } from '../../utils/auth'
+import { resolvePublicSiteUrl } from '../../utils/public-site-url'
 
 interface UserRow {
   id: string
@@ -23,6 +25,8 @@ export default defineEventHandler(async (event) => {
     .first<UserRow>()
   if (!user) return genericResponse
 
+  const config = useRuntimeConfig(event)
+  const baseUrl = resolvePublicSiteUrl(String(config.public.siteUrl), getRequestURL(event).href)
   const token = createOpaqueToken()
   const tokenHash = await sha256Hex(token)
   const now = new Date()
@@ -34,8 +38,6 @@ export default defineEventHandler(async (event) => {
     .bind(crypto.randomUUID(), user.id, tokenHash, expiresAt, now.toISOString())
     .run()
 
-  const config = useRuntimeConfig(event)
-  const baseUrl = String(config.public.siteUrl).replace(/\/$/, '')
   const scope = body.scope === 'account' ? 'account' : 'admin'
   const locale = body.locale === 'en' ? 'en' : 'fr'
   const resetPath = scope === 'account'
