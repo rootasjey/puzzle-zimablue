@@ -21,5 +21,24 @@
       "name": "EMAIL",
       "allowed_sender_addresses": ["no-reply@zimablue.cc"]
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "puzzle-zimablue-preview",
+        "database_id": "b2df0451-943a-4257-bd3c-b8db7e55b9ca"
+      }
+    ],
+    "send_email": [
+      {
+        "name": "EMAIL",
+        "allowed_sender_addresses": ["no-reply@zimablue.cc"],
+        "allowed_destination_addresses": [
+          "jeremie@corpinot.cc",
+          "jc@codingbox.fr"
+        ]
+      }
+    ]
+  }
 }

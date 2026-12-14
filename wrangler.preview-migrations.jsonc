@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "puzzle-zimablue-preview",
+      "database_id": "b2df0451-943a-4257-bd3c-b8db7e55b9ca",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

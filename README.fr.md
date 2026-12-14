@@ -57,6 +57,12 @@ npm run build
 
 Le build de production utilise le preset `cloudflare-module` de Nuxt. Les ressources et identifiants de production sont gérés dans Cloudflare ; ne les copie pas dans la configuration locale et ne les ajoute pas à Git.
 
+Les Workers Previews utilisent une base D1 dédiée et limitent `EMAIL` aux adresses de test de l’équipe. Applique les migrations de schéma à cette base avec :
+
+```sh
+npx wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc
+```
+
 ## Illustrations
 
 L’application charge chaque illustration sélectionnée depuis le catalogue public d’images de Zimablue. Le catalogue et les œuvres sont gérés sur [zimablue.cc](https://zimablue.cc).
