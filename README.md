@@ -57,6 +57,12 @@ npm run build
 
 The production build uses Nuxt’s `cloudflare-module` preset. Production resources and credentials are managed in Cloudflare and must not be copied into local configuration or committed.
 
+Worker Previews use a dedicated D1 database and restrict `EMAIL` to the team’s test addresses. Apply schema migrations to that database with:
+
+```sh
+npx wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc
+```
+
 ## Illustrations
 
 The app loads the selected image from Zimablue’s public image catalogue. The image catalogue and its artwork are maintained at [zimablue.cc](https://zimablue.cc).

@@ -2,11 +2,27 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
-## [0.11.14] - 2026-12-13
+## [0.11.16] - 2026-12-14
+
+### Fixed
+
+- Keep verification and password-reset links on their isolated Workers Preview host.
+
+## [0.11.15] - 2026-12-14
+
+### Fixed
+
+- Keep the active gameplay-menu link on its yellow menu surface instead of applying the mobile bottom-bar tile style.
+
+## [0.11.14] - 2026-12-14
 
 ### Fixed
 
 - Allow guests to replay a restored completed puzzle and resume the new board after refresh.
+
+### Improved
+
+- Use a high-contrast blue active navigation tile in both themes, with yellow kept to a small shadow accent.
 
 ## [0.11.13] - 2026-12-13
 
@@ -14,11 +30,19 @@ Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic 
 
 - Keep a completed result pending until it is attached, and preserve concurrent session updates during replay.
 
+### Improved
+
+- Make the selected mobile navigation item distinct in both themes with a high-contrast surface and theme-aware text.
+
 ## [0.11.12] - 2026-12-13
 
 ### Fixed
 
 - Clear the completed return state before replay and synchronize against the current account session revision.
+
+### Improved
+
+- Use the bright yellow as an accent on selected mobile navigation items and the Master empty state, keeping their text on theme surfaces for better contrast.
 
 ## [0.11.11] - 2026-12-13
 
@@ -26,11 +50,15 @@ Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic 
 
 - Restore the completed guest attempt after login without replacing an existing account session.
 
+- Keep keyboard focus visible on the active mobile navigation item in gameplay menus and forced-colors mode.
+
 ## [0.11.10] - 2026-12-13
 
 ### Fixed
 
 - Return to the completed puzzle after login and keep its result available if progress saving fails.
+
+- Keep the selected mobile navigation item legible in dark mode and give keyboard focus a distinct high-contrast ring.
 
 ## [0.11.9] - 2026-10-27
 

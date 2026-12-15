@@ -1,5 +1,7 @@
+import { getRequestURL } from 'h3'
 import { getDatabase, getWorkerBindings } from '../../utils/cloudflare'
 import { consumeRateLimit, createOpaqueToken, normalizeEmail, sha256Hex } from '../../utils/auth'
+import { resolvePublicSiteUrl } from '../../utils/public-site-url'
 import { createDailyPuzzleId, verifyPuzzleAttempt } from '#shared/utils/puzzle-attempt'
 
 export default defineEventHandler(async (event) => {
@@ -45,6 +47,8 @@ export default defineEventHandler(async (event) => {
     return { ok: true, message: 'Si cette adresse peut recevoir une vérification, un lien va lui être envoyé.' }
   }
 
+  const config = useRuntimeConfig(event)
+  const baseUrl = resolvePublicSiteUrl(String(config.public.siteUrl), getRequestURL(event).href)
   const now = new Date()
   const nowIso = now.toISOString()
   const userId = crypto.randomUUID()
@@ -62,8 +66,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 409, statusMessage: 'Impossible de créer le compte.' })
   }
 
-  const config = useRuntimeConfig(event)
-  const verificationUrl = `${String(config.public.siteUrl).replace(/\/$/, '')}${locale === 'en' ? '/en/account/verify' : '/compte/verifier'}?token=${encodeURIComponent(verificationToken)}`
+  const verificationUrl = `${baseUrl}${locale === 'en' ? '/en/account/verify' : '/compte/verifier'}?token=${encodeURIComponent(verificationToken)}`
   const emailBinding = getWorkerBindings(event).EMAIL
   if (!emailBinding) {
     await database.batch([

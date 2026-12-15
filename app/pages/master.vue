@@ -84,12 +84,12 @@ onBeforeUnmount(() => {
 .master-page { display: flex; flex: 1; min-height: calc(100svh - 64px); flex-direction: column; padding-block: .2rem .8rem; }
 .master-play-layout { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; }
 .master-play-layout > .game-panel { width: 100%; }
-.master-empty-back-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--yellow-foreground); font-size: .78rem; font-weight: 750; text-decoration-thickness: 1px; text-underline-offset: .15rem; }
+.master-empty-back-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--blue); font-size: .78rem; font-weight: 750; text-decoration-thickness: 1px; text-underline-offset: .15rem; }
 .master-empty-back-link:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
-.master-empty-state { display: grid; flex: 1; align-content: center; justify-items: start; max-width: 42rem; margin: 2rem auto; padding: clamp(1.5rem, 5vw, 3rem); border: 2px solid var(--ink); background: var(--yellow); box-shadow: var(--shadow); }
+.master-empty-state { display: grid; flex: 1; align-content: center; justify-items: start; max-width: 42rem; margin: 2rem auto; padding: clamp(1.5rem, 5vw, 3rem); border: 2px solid var(--yellow); background: var(--white); box-shadow: 4px 4px 0 var(--yellow); }
 .master-empty-state h1 { margin: .4rem 0; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.05; font-weight: 850; }
-.master-empty-week { margin: .35rem 0; color: var(--yellow-foreground); font-size: .8rem; font-weight: 800; }
-.master-empty-state > p:not(.master-empty-week) { max-width: 42ch; color: var(--yellow-foreground); line-height: 1.6; }
+.master-empty-week { margin: .35rem 0; color: var(--blue); font-size: .8rem; font-weight: 800; }
+.master-empty-state > p:not(.master-empty-week) { max-width: 42ch; color: var(--ink); line-height: 1.6; }
 .master-empty-state .play-link { margin-top: .6rem; }
 @media (max-width: 1150px) {
   .master-page { min-height: calc(100svh - 58px); padding-block: .15rem .75rem; }
