@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.17] - 2026-12-15
+
+### Fixed
+
+- Return to the completed guest puzzle after login, retain it until progress is confirmed, and preserve replay state across refresh.
+
 ## [0.11.16] - 2026-12-14
 
 ### Fixed
@@ -16,10 +22,6 @@ Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic 
 
 ## [0.11.14] - 2026-12-14
 
-### Fixed
-
-- Allow guests to replay a restored completed puzzle and resume the new board after refresh.
-
 ### Improved
 
 - Use a high-contrast blue active navigation tile in both themes, with yellow kept to a small shadow accent.
@@ -28,17 +30,9 @@ Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic 
 
 ### Fixed
 
-- Keep a completed result pending until it is attached, and preserve concurrent session updates during replay.
-
-### Improved
-
 - Make the selected mobile navigation item distinct in both themes with a high-contrast surface and theme-aware text.
 
 ## [0.11.12] - 2026-12-13
-
-### Fixed
-
-- Clear the completed return state before replay and synchronize against the current account session revision.
 
 ### Improved
 
@@ -48,15 +42,11 @@ Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic 
 
 ### Fixed
 
-- Restore the completed guest attempt after login without replacing an existing account session.
-
 - Keep keyboard focus visible on the active mobile navigation item in gameplay menus and forced-colors mode.
 
 ## [0.11.10] - 2026-12-13
 
 ### Fixed
-
-- Return to the completed puzzle after login and keep its result available if progress saving fails.
 
 - Keep the selected mobile navigation item legible in dark mode and give keyboard focus a distinct high-contrast ring.
 
