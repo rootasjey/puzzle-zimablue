@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { formatPuzzleDate } from '#shared/types/puzzle'
+import { completeAccountLogin } from '#shared/utils/account-login'
 definePageMeta({ name: 'account-sign-in', layout: false })
 const { $defineI18nRoute } = useNuxtApp()
 await $defineI18nRoute({ localeRoutes: { en: '/account/sign-in' } })
@@ -35,12 +36,16 @@ async function login() {
   busy.value = true
   error.value = ''
   try {
-    await $fetch('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value } })
-    await fetch()
-    if (puzzleDate.value && puzzleAttempt.value) {
-      await $fetch('/api/account/progress', { method: 'POST', body: { puzzleDate: puzzleDate.value, attempt: puzzleAttempt.value } })
-    }
-    await navigateTo(useNuxtApp().$localePath({ name: returnToMaster.value ? 'master' : 'account' }))
+    const destination = await completeAccountLogin({
+      returnToMaster: returnToMaster.value,
+      puzzleDate: puzzleDate.value,
+      puzzleAttempt: puzzleAttempt.value,
+      gameReturnTo: gameReturnTo.value,
+      accountReturnTo: useNuxtApp().$localePath({ name: 'account' }),
+      login: () => $fetch('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value } }),
+      refreshSession: () => fetch(),
+    })
+    await navigateTo(destination)
   } catch (cause: any) {
     error.value = cause?.statusCode === 403 ? t('account.verifyFirst') : t('auth.loginError')
   } finally {

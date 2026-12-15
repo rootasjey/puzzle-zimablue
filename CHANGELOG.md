@@ -2,6 +2,12 @@
 
 Notable changes to Puzzle Zimablue are recorded here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.17] - 2026-12-15
+
+### Fixed
+
+- Return to the completed guest puzzle after login, retain it until progress is confirmed, and preserve replay state across refresh.
+
 ## [0.11.16] - 2026-12-14
 
 ### Fixed
